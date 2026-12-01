@@ -59,6 +59,7 @@ jobs:
           if [ -d README_files ]; then mv -f README_files index_files; fi
           sed -i 's/README_files/index_files/g' index.html
           sed -i 's|<title>.*</title>|<title>NTPGPSHomeBridge documentation</title>|' index.html
+          sed -i 's|</head>|<script type="module" src="https://static.cloudflareinsights.com/beacon.min.js" data-cf-beacon='"'"'{"token": "e6246a41021447cfa252cd88eab3b117"}'"'"'></script></head>|' index.html
           if [ ! -d img ]; then cp -r ../img .; fi
           touch .nojekyll
 
@@ -70,6 +71,7 @@ jobs:
           test -d img
           test ! -e README_files
           grep -q '<title>NTPGPSHomeBridge documentation</title>' index.html
+          grep -q cloudflareinsights index.html
 
       - uses: peaceiris/actions-gh-pages@v4
         with:
