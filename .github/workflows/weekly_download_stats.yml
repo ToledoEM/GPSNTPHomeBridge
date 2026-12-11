@@ -1,0 +1,103 @@
+name: Weekly Download Stats
+
+on:
+  schedule:
+    - cron: "0 2 * * 5" # Friday 02:00 UTC
+  workflow_dispatch:
+
+jobs:
+  download-stats:
+    name: Record release downloads per tag
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+      pull-requests: write
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v7
+        with:
+          token: ${{ secrets.GPSNTP_DOWNLOAD_STATS }}
+
+      # Into the workspace, not RUNNER_TEMP: the render runs in a container
+      # that only has the workspace mounted. Gitignored so the CC BY-NC font
+      # is never committed.
+      - name: Download xkcd font
+        run: |
+          mkdir -p .github/stats
+          curl -sSfL https://toledoem.github.io/img/xkcd.ttf -o .github/stats/xkcd.ttf
+
+      - name: Collect download counts
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: bash .github/scripts/fetch_download_stats.sh
+
+      - name: Render plot
+        run: |
+          docker run --rm \
+            -v "$PWD:/work" -w /work \
+            -e HOME=/tmp \
+            rocker/r-ver:4.6.1 \
+            bash -c '
+              install2.r --error --skipinstalled \
+                xkcd showtext patchwork dplyr &&
+              mkdir -p "$HOME/.fonts" &&
+              cp .github/stats/xkcd.ttf "$HOME/.fonts/" &&
+              Rscript -e "library(extrafont);
+                          font_import(paths=file.path(Sys.getenv(\"HOME\"), \".fonts\"),
+                                      pattern=\"[X/x]kcd\", prompt=FALSE);
+                          loadfonts(quiet=TRUE)" &&
+              Rscript .github/scripts/plot_download_stats.R \
+                .github/stats/downloads.csv \
+                .github/stats/downloads.png \
+                .github/stats/xkcd.ttf
+            '
+
+      # The container writes as root; without this the later git add fails.
+      - name: Fix ownership
+        run: sudo chown -R "$(id -u):$(id -g)" .github/stats/
+
+      - name: Open stats PR if changed
+        env:
+          GH_TOKEN: ${{ secrets.GPSNTP_DOWNLOAD_STATS }}
+        run: |
+          if [ -z "$(git status --porcelain .github/stats/)" ]; then
+            echo "download stats unchanged, nothing to do"
+            exit 0
+          fi
+
+          BRANCH="bot/update-stats"
+
+          # main is protected (PR required), so this can never push directly.
+          # If a stats PR is already open, add this run's change on top of it.
+          EXISTING_PR=$(gh pr list --head "$BRANCH" --state open --json number --jq '.[0].number' || true)
+
+          git config user.name "github-actions[bot]"
+          git config user.email "github-actions[bot]@users.noreply.github.com"
+
+          if [ -n "$EXISTING_PR" ]; then
+            git stash push -- .github/stats/
+            git fetch origin "$BRANCH"
+            git checkout -B "$BRANCH" "origin/$BRANCH"
+            git checkout stash@{0} -- .github/stats/
+            git stash drop
+            if [ -z "$(git status --porcelain .github/stats/)" ]; then
+              echo "stats match existing PR #$EXISTING_PR, nothing to add"
+              exit 0
+            fi
+            git add .github/stats/
+            git commit -m "bot: update download stats"
+            git push origin "$BRANCH"
+            echo "Updated existing PR #$EXISTING_PR"
+            exit 0
+          fi
+
+          git checkout -b "$BRANCH"
+          git add .github/stats/
+          git commit -m "bot: update download stats"
+          git push --force origin "$BRANCH"
+
+          gh pr create \
+            --base main \
+            --head "$BRANCH" \
+            --title "bot: update download stats" \
+            --body "Weekly release download counts per tag (.github/stats/downloads.csv) and the refreshed plot."
