@@ -79,3 +79,6 @@ tmp/
 
 # Dev
 CLAUDE*.md
+
+# xkcd font downloaded by the download-stats workflow (CC BY-NC, not ours to ship)
+.github/stats/xkcd.ttf
