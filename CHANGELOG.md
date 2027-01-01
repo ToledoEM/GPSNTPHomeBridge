@@ -4,9 +4,11 @@ All notable changes to this project are documented in this file.
 
 ## [Unreleased]
 
+## [0.4.2] - 2027-01-01
+
 ### Fixed
 
-- A satellite received on more than one band keeps its place in the sky plot when gpsd reports no position, or 0/0, for the signal shown. `el` and `az` then come from another signal of the same satellite
+- A satellite received on more than one band keeps its place in the sky plot when gpsd reports no position, or 0/0, for the signal shown. `el` and `az` then come from another signal of the same satellite. Contributed by [@150d](https://github.com/150d) in [#40](https://github.com/ToledoEM/GPSNTPHomeBridge/pull/40)
 
 ## [0.4.1] - 2027-01-01
 
