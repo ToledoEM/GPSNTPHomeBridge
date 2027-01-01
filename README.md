@@ -89,6 +89,8 @@ sudo /opt/ntphomebridge/gpsntphomebridge.sh --update
 
 This looks up the newest release on GitHub and, if it is newer than the installed one, copies its scripts to `/opt/ntphomebridge/` and restarts the two services. It asks nothing, keeps the NTP daemon and web root you chose, and installs no packages. If the download fails, the installed bridge stays as it is.
 
+![Updating the bridge with --update](img/update_bridge.png)
+
 Version 0.3.1 and older did not keep a copy of the installer. Update those once with a fresh download:
 
 ```bash
