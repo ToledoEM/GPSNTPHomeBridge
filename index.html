@@ -75,7 +75,7 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 <link href="index_files/libs/quarto-html/quarto-syntax-highlighting-c93025ad43199b37c97217bfed81a3d5.css" rel="stylesheet" id="quarto-text-highlighting-styles">
 <script src="index_files/libs/bootstrap/bootstrap.min.js"></script>
 <link href="index_files/libs/bootstrap/bootstrap-icons.css" rel="stylesheet">
-<link href="index_files/libs/bootstrap/bootstrap-6e197c7fde22c42c850424992d4ffec7.min.css" rel="stylesheet" append-hash="true" id="quarto-bootstrap" data-mode="light">
+<link href="index_files/libs/bootstrap/bootstrap-f4dff3c034a50098b43c7d05a2cb083c.min.css" rel="stylesheet" append-hash="true" id="quarto-bootstrap" data-mode="light">
 
 
 <script type="module" src="https://static.cloudflareinsights.com/beacon.min.js" data-cf-beacon='{"token": "e6246a41021447cfa252cd88eab3b117"}'></script></head>
@@ -282,7 +282,7 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 </tr>
 <tr class="odd">
 <td><code>http://&lt;server_ip&gt;/gps.json</code></td>
-<td>Satellite counts, per-constellation breakdown, average signal strength, DOP values and the raw satellite list</td>
+<td>Satellite counts, per-constellation breakdown, average signal strength, DOP values and the satellite list</td>
 </tr>
 </tbody>
 </table>
@@ -628,7 +628,7 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 </section>
 <section id="gps-1" class="level3">
 <h3 class="anchored" data-anchor-id="gps-1">GPS</h3>
-<p>Every satellite reports <code>PRN</code> as its identifier, <code>el</code> for degrees above the horizon, <code>az</code> for degrees from north, <code>ss</code> for signal strength in dB-Hz, and <code>used</code> for whether it fed into the current fix.</p>
+<p>Every satellite reports <code>PRN</code> as its identifier, <code>el</code> for degrees above the horizon, <code>az</code> for degrees from north, <code>ss</code> for signal strength in dB-Hz, and <code>used</code> for whether it fed into the current fix. A satellite received on more than one band, such as L1 and L5, counts once and shows its strongest signal, preferring signals used in the fix; <code>signals</code> then lists each one. <code>sigid</code> is gpsd’s signal ID and is missing when gpsd reports 0 or does not know the signal. Do not rely on it to tell the bands apart with NMEA receivers: gpsd 3.25 reports none for GPS L5 or Galileo E5a, and 3.26.1 still reports none for Galileo E5a.</p>
 <p><code>satellite_ratio</code> is the share of visible satellites that made it into the fix. <code>gnss_breakdown</code> splits the count across GPS, GLONASS, Galileo, BeiDou, QZSS, SBAS, IMES and NavIC.</p>
 <p>The DOP figures describe how much satellite geometry is hurting accuracy: <code>hdop</code> for horizontal position, <code>vdop</code> for altitude, <code>pdop</code> for the 3D fix, <code>gdop</code> for position and time together. Under 1 is excellent, 1 to 2 is good, 2 to 5 is workable, and past 10 there is not much point trusting it.</p>
 </section>
