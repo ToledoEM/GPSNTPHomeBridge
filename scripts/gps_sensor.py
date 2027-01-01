@@ -32,6 +32,15 @@ def satellite_key(entry):
     return entry.get('PRN') or None
 
 
+def has_position(entry):
+    """Elevation and azimuth are only useful together.
+
+    Before 3.28, gpsd reports 0/0 when an NMEA receiver sends no position.
+    """
+    el, az = entry.get('el'), entry.get('az')
+    return el is not None and az is not None and (el, az) != (0, 0)
+
+
 def merge_signals(entries):
     """Return one entry per satellite.
 
@@ -52,8 +61,12 @@ def merge_signals(entries):
             satellites.append(signals[0])
             continue
         best = max(signals, key=lambda s: (bool(s.get('used')), s.get('ss') or 0))
+        # Without a position the satellite would be missing from the sky plot.
+        # All signals come from the same satellite, so any of them will do.
+        position = next((s for s in (best, *signals) if has_position(s)), {})
         satellites.append({
             **best,
+            **{key: position[key] for key in ('el', 'az') if key in position},
             # Without a sigid the signal is either 0 or unknown to gpsd, so it is
             # left out here too
             'signals': [
